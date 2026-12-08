@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zibo Zheng | Robotics Researcher</title>
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem("theme");
+                if (savedTheme === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            } catch (e) {}
+        })();
+    </script>
     <style>
         :root {
             /* 浅色模式核心色 */
@@ -12,8 +22,15 @@
             --primary: #1e293b;
             --accent: #d4a562;
             --accent-hover: #b8914d;
-            --nav-active-bg: #f8f5f0; 
-            
+            --nav-active-bg: #f8f5f0;
+            --nav-scrolled-bg: rgba(254, 255, 254, 0.92);
+            --badge-color: #3b82f6;
+            --badge-bg: #eff6ff;
+            --avatar-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --nav-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+            --logo-bg: #ffffff;
+
             --neutral-50: #f8fafc;
             --neutral-100: #f1f5f9;
             --neutral-200: #e2e8f0;
@@ -23,40 +40,77 @@
             --neutral-700: #334155;
             --neutral-800: #1e293b;
 
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-serif: 'Georgia', 'Times New Roman', 'Noto Serif SC', 'Songti SC', serif;
+        }
+
+        :root[data-theme="dark"] {
+            /* 深色模式核心色 */
+            --background: #0b1120;
+            --foreground: #e2e8f0;
+            --primary: #f8fafc;
+            --accent: #dfb472;
+            --accent-hover: #ecc98e;
+            --nav-active-bg: rgba(223, 180, 114, 0.14);
+            --nav-scrolled-bg: rgba(11, 17, 32, 0.90);
+            --badge-color: #93c5fd;
+            --badge-bg: rgba(59, 130, 246, 0.16);
+            --avatar-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.45);
+            --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            --nav-shadow: 0 4px 10px -1px rgba(0, 0, 0, 0.3);
+            --logo-bg: #ffffff;
+
+            --neutral-50: #131c2e;
+            --neutral-100: #1b263b;
+            --neutral-200: #26334a;
+            --neutral-400: #64748b;
+            --neutral-500: #94a3b8;
+            --neutral-600: #cbd5e1;
+            --neutral-700: #e2e8f0;
+            --neutral-800: #f1f5f9;
         }
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 6.5rem; 
+            scroll-padding-top: 6.5rem;
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        
+
         body {
             background-color: var(--background);
             color: var(--foreground);
             font-family: var(--font-sans);
             line-height: 1.5; /* 🔑 稍微收紧整体行高 */
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        a { 
-            text-decoration: none; 
-            color: inherit; 
-            transition: all 0.2s; 
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
         }
 
-        button { 
-            cursor: pointer; 
-            border: none; 
-            background: none; 
-            font-family: inherit; 
+        .inline-link {
+            color: var(--primary);
+            border-bottom: 1px dashed var(--accent);
+        }
+
+        .inline-link:hover {
+            color: var(--accent);
+            border-bottom-style: solid;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
         }
 
         /* =========================================
@@ -64,28 +118,28 @@
            ========================================= */
         .top-nav {
             position: fixed;
-            top: 0; 
-            left: 0; 
+            top: 0;
+            left: 0;
             right: 0;
             height: 4rem; /* 稍微调窄一点导航栏 */
             background: transparent;
             border-bottom: 1px solid transparent;
-            z-index: 100;
+            z-index: 1000;
             display: flex;
             align-items: center;
             transition: all 0.3s ease;
         }
 
         .top-nav.scrolled {
-            background: rgba(254, 255, 254, 0.85);
+            background: var(--nav-scrolled-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--neutral-200);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--nav-shadow);
         }
 
         .nav-container {
-            max-width: 68rem; /* 🔑 跟随整体布局收窄 */
+            max-width: 76rem; /* 🔑 与主体内容同宽，充分利用桌面宽屏且保证左上角 Logo 与头像左边缘垂直对齐 */
             width: 100%;
             margin: 0 auto;
             padding: 0 1.5rem;
@@ -106,7 +160,13 @@
         .nav-menu {
             display: flex;
             align-items: center;
-            gap: 0.25rem; 
+            gap: 0.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
         }
 
         .nav-link {
@@ -142,7 +202,7 @@
            整体布局 (收窄主题内容宽度)
            ========================================= */
         .layout-wrapper {
-            max-width: 66rem; /* 🔑 从 72rem 缩减，让右侧文字不至于太长 */
+            max-width: 76rem; /* 🔑 放宽主内容区宽度，让项目与经历文字排版更舒展 */
             margin: 5.5rem auto 2rem;
             padding: 0 1.5rem;
             display: grid;
@@ -151,9 +211,9 @@
         }
 
         @media (min-width: 1024px) {
-            .layout-wrapper { 
-                grid-template-columns: 260px 1fr; /* 侧边栏也微调紧凑 */
-                gap: 3.5rem;
+            .layout-wrapper {
+                grid-template-columns: 246px 1fr; /* 侧边栏与左上角对齐，拉开右侧呼吸感且研究方向不折行 */
+                gap: 3.75rem;
             }
         }
 
@@ -161,29 +221,42 @@
            左侧：个人资料栏
            ========================================= */
         .sidebar { position: sticky; top: 5.5rem; text-align: center; }
-        .avatar { width: 13rem; height: 13rem; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .avatar { width: 100%; max-width: 246px; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: var(--avatar-shadow); }
         .profile-name { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--primary); margin-bottom: 0.2rem; }
         .profile-title { font-size: 1rem; color: var(--accent); font-weight: 500; margin-bottom: 0.2rem; }
         .profile-inst { color: var(--neutral-600); margin-bottom: 1.25rem; font-size: 0.85rem; }
-        
+        .profile-inst a:hover { color: var(--accent); }
+
         .social-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; }
         .social-icons a { color: var(--neutral-500); padding: 0.4rem; border: 1px solid var(--neutral-200); border-radius: 0.5rem; display: flex; }
         .social-icons a:hover { color: var(--primary); border-color: var(--neutral-400); background-color: var(--neutral-50); }
         .social-icons svg { width: 1.1rem; height: 1.1rem; }
 
-        .sidebar-section { background: var(--neutral-50); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.25rem; text-align: left; }
-        .sidebar-title { font-weight: 600; color: var(--primary); font-size: 0.9rem; margin-bottom: 0.4rem; }
-        .sidebar-list { font-size: 0.8rem; color: var(--neutral-600); line-height: 1.5; }
+        .sidebar-section { background: var(--neutral-50); border: 1px solid var(--neutral-100); border-radius: 0.6rem; padding: 1rem; margin-bottom: 1.25rem; text-align: left; }
+        .sidebar-title { font-weight: 600; color: var(--primary); font-size: 0.9rem; margin-bottom: 0.55rem; }
+        .sidebar-list { font-size: 0.8rem; color: var(--neutral-600); line-height: 1.55; display: flex; flex-direction: column; gap: 0.28rem; }
+        .sidebar-list > div { position: relative; padding-left: 0.85rem; }
+        .sidebar-list > div::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.52em;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            opacity: 0.8;
+        }
 
         /* =========================================
            右侧：主内容区
            ========================================= */
-        .main-content { 
-            display: flex; 
-            flex-direction: column; 
+        .main-content {
+            display: flex;
+            flex-direction: column;
             gap: 3rem; /* 🔑 缩小 Section 之间的间距 */
         }
-        
+
         section h2 {
             font-family: var(--font-serif);
             font-size: 1.25rem; /* 🔑 缩小版块标题 */
@@ -214,9 +287,9 @@
         }
 
         @media (min-width: 640px) {
-            .timeline-item { 
-                grid-template-columns: 130px 1fr; /* 左侧栏也稍微缩窄 */
-                gap: 1.5rem; 
+            .timeline-item {
+                grid-template-columns: 142px 1fr; /* 与统一尺寸机构卡片对齐 */
+                gap: 1.5rem;
             }
         }
 
@@ -224,25 +297,27 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 0.5rem;
+            gap: 0.55rem;
             padding-top: 0.1rem;
         }
 
         .timeline-date {
             color: var(--neutral-500);
-            font-size: 0.85rem; /* 🔑 缩小日期字号 */
+            font-size: 0.84rem; /* 🔑 缩小日期字号 */
             font-weight: 500;
-            white-space: nowrap; 
+            white-space: nowrap;
         }
 
         .timeline-logo {
-            width: 56px;  /* 🔑 核心修改：改为小巧的方形 Logo */
-            height: 56px; 
-            border-radius: 0.375rem;
+            width: 128px;  /* 🔑 统一等宽等高机构卡片，消除大小不一感 */
+            height: 52px;
+            display: block;
+            border-radius: 0.45rem;
             object-fit: contain;
             border: 1px solid var(--neutral-200);
-            padding: 0.25rem;
-            background-color: #fff;
+            padding: 0.35rem 0.55rem;
+            background-color: var(--logo-bg);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         .timeline-right h3 {
@@ -263,8 +338,8 @@
         .timeline-desc {
             font-size: 0.85rem; /* 🔑 缩小描述正文字号 */
             color: var(--neutral-600);
-            text-align: justify;
-            line-height: 1.5;
+            text-align: left;
+            line-height: 1.55;
         }
 
         /* =========================================
@@ -277,23 +352,27 @@
             .project-card { flex-direction: row; gap: 1.5rem; align-items: flex-start; }
         }
         .project-img-wrapper {
-            flex: 0 0 220px; /* 🔑 视频框进一步缩小，更精致 */
-            aspect-ratio: 16 / 9; 
-            border-radius: 0.375rem; overflow: hidden;
+            position: relative;
+            z-index: 1;
+            isolation: isolate;
+            flex: 0 0 245px; /* 🔑 略微加大视频框，与右侧文字视觉更平衡 */
+            aspect-ratio: 16 / 9;
+            border-radius: 0.45rem; overflow: hidden;
             border: 1px solid var(--neutral-200); background: var(--neutral-50);
+            box-shadow: var(--card-shadow);
             display: flex; align-items: center; justify-content: center; line-height: 0;
         }
         .project-img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .project-content { flex: 1; display: flex; flex-direction: column; }
         .project-meta { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
-        .project-badge { color: #3b82f6; background: #eff6ff; padding: 0.15rem 0.5rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 500; }
+        .project-badge { color: var(--badge-color); background: var(--badge-bg); padding: 0.15rem 0.5rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 500; }
         .project-year { color: var(--neutral-500); font-size: 0.8rem; }
-        
+
         .project-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.2rem; line-height: 1.3; }
         .project-authors { font-size: 0.85rem; color: var(--neutral-600); margin-bottom: 0.4rem; }
         .project-desc { font-size: 0.85rem; color: var(--neutral-500); font-style: italic; margin-bottom: 0.8rem; line-height: 1.5; }
-        
-        .project-links { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+
+        .project-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
         .project-btn { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.2rem 0.5rem; border: 1px solid var(--neutral-200); border-radius: 0.25rem; font-size: 0.75rem; color: var(--neutral-600); font-weight: 500; }
         .project-btn:hover { border-color: var(--neutral-400); color: var(--primary); background: var(--neutral-50); }
         .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; }
@@ -302,11 +381,18 @@
         /* =========================================
            Publications & Awards
            ========================================= */
+        .pub-note {
+            font-size: 0.78rem;
+            color: var(--neutral-500);
+            margin-top: -0.75rem;
+            margin-bottom: 1.25rem;
+        }
         .pub-item { margin-bottom: 1.5rem; }
         .pub-title { font-size: 1.05rem; font-weight: 600; color: var(--primary); margin-bottom: 0.2rem; line-height: 1.3; }
         .pub-authors { font-size: 0.85rem; color: var(--neutral-600); margin-bottom: 0.2rem; }
         .pub-authors strong { color: var(--accent); }
         .pub-venue { font-size: 0.85rem; color: var(--neutral-500); font-style: italic; }
+        .pub-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
 
         .awards-list { padding-left: 1.2rem; color: var(--neutral-700); }
         .awards-list li { margin-bottom: 0.4rem; font-size: 0.85rem; }
@@ -335,36 +421,55 @@
         /* 强制覆盖 clustrmaps 自带的不良边距 */
         .visitor-map-widget a { margin: 0 auto; display: block; line-height: 0; }
 
-        @media (max-width: 900px) { .nav-menu { display: none; } }
+        .site-footer {
+            margin-top: 1.25rem;
+            padding-bottom: 0.5rem;
+            font-size: 0.78rem;
+            color: var(--neutral-400);
+        }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .nav-tools { margin-left: 0; padding-left: 0; border-left: none; }
+        }
+
+        /* 中文模式下取消生硬的仿斜体，保持中文排版清爽 */
+        html[lang="zh-CN"] .timeline-subtitle,
+        html[lang="zh-CN"] .project-desc,
+        html[lang="zh-CN"] .pub-venue {
+            font-style: normal;
+        }
     </style>
 </head>
 <body>
 
     <nav class="top-nav" id="navbar">
         <div class="nav-container">
-            <a href="#" class="nav-logo">Zibo Zheng</a>
+            <a href="#" class="nav-logo" data-i18n="nav.logo">Zibo Zheng</a>
             <div class="nav-menu">
-                <a href="#about" class="nav-link active">About</a>
-                <a href="#news" class="nav-link">News</a>
-                <a href="#projects" class="nav-link">Projects</a>
-                <a href="#education" class="nav-link">Education</a>
-                <a href="#experience" class="nav-link">Experience</a>
-                <a href="#publications" class="nav-link">Publications</a>
-                <a href="#awards" class="nav-link">Awards</a>
-                
+                <div class="nav-links">
+                    <a href="#about" class="nav-link active" data-i18n="nav.about">About</a>
+                    <a href="#news" class="nav-link" data-i18n="nav.news">News</a>
+                    <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
+                    <a href="#education" class="nav-link" data-i18n="nav.education">Education</a>
+                    <a href="#experience" class="nav-link" data-i18n="nav.experience">Experience</a>
+                    <a href="#publications" class="nav-link" data-i18n="nav.publications">Publications</a>
+                    <a href="#awards" class="nav-link" data-i18n="nav.awards">Awards</a>
+                </div>
+
                 <div class="nav-tools">
-                    <button class="tool-btn" title="Toggle Language">
+                    <button class="tool-btn" id="langToggle" type="button" title="Switch Language" aria-label="Switch Language">
                         <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1rem; height: 1rem;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802" />
                         </svg>
-                        English
-                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 0.75rem; height: 0.75rem; margin-left:-2px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
+                        <span id="langLabel">English</span>
                     </button>
-                    <button class="tool-btn" title="Toggle Theme">
-                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
+                    <button class="tool-btn" id="themeToggle" type="button" title="Toggle Theme" aria-label="Toggle Theme">
+                        <svg id="themeIconSun" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                        <svg id="themeIconMoon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.1rem; height: 1.1rem; display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
                         </svg>
                     </button>
                 </div>
@@ -373,54 +478,61 @@
     </nav>
 
     <div class="layout-wrapper">
-        
+
         <aside>
             <div class="sidebar">
                 <img src="portrait1.png" alt="Zibo Zheng" class="avatar">
-                <h1 class="profile-name">Zibo Zheng</h1>
-                <p class="profile-title">Robotics Researcher</p>
-                <p class="profile-inst">UNNC ➔ UPenn</p>
+                <h1 class="profile-name" data-i18n="sidebar.name">Zibo Zheng</h1>
+                <p class="profile-title" data-i18n="sidebar.title">Robotics Researcher</p>
+                <p class="profile-inst">
+                    <a href="https://air-dream.netlify.app/" target="_blank" rel="noopener noreferrer" data-i18n="sidebar.inst">Research Intern @ Tsinghua AIR</a>
+                </p>
 
                 <div class="social-icons">
-                    <a href="mailto:ZiboZhengZZB@163.com" title="Email"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg></a>
-                    <a href="CV_Zibo Zheng.pdf" target="_blank" title="Curriculum Vitae"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg></a>
-                    <a href="https://scholar.google.com/citations?user=JQ2czl4AAAAJ&hl=en" target="_blank" title="Google Scholar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.838 3.94A8 8 0 0 1 12 9a8 8 0 0 1 7.162 4.44L24 9.5z"/></svg></a>
-                    <a href="https://github.com/ZEbirds" target="_blank" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></a>
+                    <a href="mailto:Zibo_ZhengZZB@163.com" title="Email"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg></a>
+                    <a href="CV_Zibo_Zheng_EN.pdf" target="_blank" rel="noopener noreferrer" title="Curriculum Vitae"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg></a>
+                    <a href="https://scholar.google.com/citations?user=JQ2czl4AAAAJ&hl=en" target="_blank" rel="noopener noreferrer" title="Google Scholar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.838 3.94A8 8 0 0 1 12 9a8 8 0 0 1 7.162 4.44L24 9.5z"/></svg></a>
+                    <a href="https://github.com/ZEbirds" target="_blank" rel="noopener noreferrer" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></a>
                 </div>
 
                 <div class="sidebar-section">
-                    <h3 class="sidebar-title">Research Interests</h3>
+                    <h3 class="sidebar-title" data-i18n="sidebar.interestsTitle">Research Interests</h3>
                     <div class="sidebar-list">
-                        <div>Embodied AI</div>
-                        <div>Vision-Language Navigation</div>
-                        <div>Robotic Perception & SLAM</div>
-                        <div>Spatial Cognition</div>
+                        <div data-i18n="sidebar.interest1">Embodied AI</div>
+                        <div data-i18n="sidebar.interest2">In-Context Robot Learning</div>
+                        <div data-i18n="sidebar.interest3">Vision-Language-Action (VLA)</div>
+                        <div data-i18n="sidebar.interest4">Vision-Language Navigation (VLN)</div>
+                        <div data-i18n="sidebar.interest5">3D Scene Representations</div>
                     </div>
                 </div>
             </div>
         </aside>
 
         <div class="main-content">
-            
+
             <section id="about" class="scroll-section">
-                <h2>About</h2>
+                <h2 data-i18n="sec.about">About</h2>
                 <div class="prose">
-                    <p>Hello! I am an undergraduate student majoring in Mechanical Engineering at the <strong>University of Nottingham Ningbo China (UNNC)</strong>. I will soon be pursuing a Master's degree in Robotics at the <strong>University of Pennsylvania (UPenn)</strong>.</p>
-                    <p>My research focuses on <strong>Embodied AI</strong> and autonomous robot navigation. My long-term career goal is to become an industry researcher, dedicated to bridging high-level natural language instructions with low-level physical robot behaviors, ultimately developing truly user-friendly home service robots.</p>
+                    <p data-i18n-html="about.p1">Hello! I received my BEng (Hons) in Mechanical Engineering with <strong>First Class Honours</strong> (Rank 1/65) from the <strong>University of Nottingham Ningbo China (UNNC)</strong> in July 2026. Currently, I am a Research Intern at the <a href="https://air-dream.netlify.app/" target="_blank" rel="noopener noreferrer" class="inline-link"><strong>AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</strong></a> (advised by Prof. Xianyuan Zhan), and a Research Assistant at the <strong>Beijing Institute of Technology (BIT)</strong> (advised by Prof. Yufeng Yue).</p>
+                    <p data-i18n-html="about.p2">My research focuses on <strong>Embodied AI</strong>, spanning <strong>In-Context Robot Learning</strong>, <strong>Vision-Language-Action (VLA) models</strong>, <strong>Vision-Language Navigation (VLN)</strong>, and <strong>3D Scene Representations</strong>. My long-term career goal is to become an industry researcher, dedicated to bridging high-level natural language instructions with low-level physical robot behaviors, ultimately developing truly user-friendly home service robots.</p>
                 </div>
             </section>
 
             <section id="news" class="scroll-section">
-                <h2>News</h2>
+                <h2 data-i18n="sec.news">News</h2>
                 <div>
-                    <div class="news-item"><div class="news-date">2026.04</div><div class="news-content">Honored to receive the <strong>Provincial Outstanding Graduate</strong> and National Scholarship! 🎉</div></div>
-                    <div class="news-item"><div class="news-date">2026.03</div><div class="news-content">Joined Zhejiang Humanoid Robot Innovation Center as a Navigation Algorithm Intern.</div></div>
-                    <div class="news-item"><div class="news-date">2025.05</div><div class="news-content">Our paper "OpenObject-NAV" was accepted to <strong>IROS 2025</strong>!</div></div>
+                    <div class="news-item"><div class="news-date">2026.10</div><div class="news-content" data-i18n-html="news.1">Joined the <a href="https://air-dream.netlify.app/" target="_blank" rel="noopener noreferrer" class="inline-link"><strong>AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</strong></a> as a Research Intern (advised by Prof. Xianyuan Zhan).</div></div>
+                    <div class="news-item"><div class="news-date">2026.09</div><div class="news-content" data-i18n-html="news.2">Joined <strong>Beijing Institute of Technology (BIT)</strong> as a Research Assistant (advised by Prof. Yufeng Yue), working on relational physical affordance mapping.</div></div>
+                    <div class="news-item"><div class="news-date">2026.07</div><div class="news-content" data-i18n-html="news.3">Graduated from <strong>UNNC</strong> with <strong>First Class Honours</strong> (<strong>Rank 1/65</strong>)! 🎓</div></div>
+                    <div class="news-item"><div class="news-date">2026.06</div><div class="news-content" data-i18n-html="news.4">Our IEEE RA-L paper "OpenIN" was presented at <strong>ICRA 2026</strong>!</div></div>
+                    <div class="news-item"><div class="news-date">2026.04</div><div class="news-content" data-i18n-html="news.5">Honored to receive the <strong>Zhejiang Provincial Outstanding Graduate</strong> (Top 3%) and <strong>National Scholarship</strong> (Top 0.2%)! 🎉</div></div>
+                    <div class="news-item"><div class="news-date">2026.03</div><div class="news-content" data-i18n-html="news.6">Joined <strong>Zhejiang Humanoid Robot Innovation Center</strong> as an Algorithm Intern.</div></div>
+                    <div class="news-item"><div class="news-date">2025.05</div><div class="news-content" data-i18n-html="news.7">Our paper "OpenObject-NAV" was accepted to <strong>IROS 2025</strong>!</div></div>
                 </div>
             </section>
 
             <section id="projects" class="scroll-section">
-                <h2>Projects</h2>
+                <h2 data-i18n="sec.projects">Projects</h2>
                 <div class="project-card">
                     <div class="project-img-wrapper">
                         <!-- 嵌入 YouTube 的主 Demo 视频，自动静音循环 -->
@@ -428,27 +540,27 @@
                     </div>
                     <div class="project-content">
                         <div class="project-meta">
-                            <span class="project-badge">Final Year Project</span>
+                            <span class="project-badge" data-i18n="proj.1.badge">Undergraduate Thesis</span>
                             <span class="project-year">2026</span>
                         </div>
                         <h3 class="project-title">DCMALH-VLN: Dual-Channel Memory Architecture for Zero-shot Long-Horizon VLN</h3>
-                        <div class="project-authors">
-                            <strong>Zibo Zheng</strong> (Supervised by Dr. Adam Rushworth)
+                        <div class="project-authors" data-i18n-html="proj.1.authors">
+                            <strong>Zibo Zheng</strong> (Advisor: Dr. Adam Rushworth)
                         </div>
-                        <div class="project-desc">
-                            A dual-channel memory architecture combining a hierarchical 3D semantic scene graph and vectorized experience memory for zero-shot long-horizon vision-language navigation, significantly reducing exploration redundancy.
+                        <div class="project-desc" data-i18n="proj.1.desc">
+                            A dual-channel navigation architecture decoupling a hierarchical 3D scene graph (TSDF &amp; Hydra) from vectorized experiential memory with context-aware pruning. Paired with 4D frontier scoring and a retreat safety filter, it achieves 42.41% ISR and 71.43% OSR on LHPR-VLN.
                         </div>
                         <div class="project-links">
-                            <!-- 替换了正确的链接，并加上了 SITE -->
-                            <a href="https://zebirds.github.io/DCMALH-VLN/" target="_blank" class="project-btn">SITE ↗</a>
-                            <a href="https://github.com/ZEbirds/DCMALH-VLN" target="_blank" class="project-btn">CODE ↗</a>
-                            <a href="https://github.com/ZEbirds/DCMALH-VLN/blob/main/poster.pptx" target="_blank" class="project-btn">POSTER ↗</a>
-                            <a href="https://github.com/ZEbirds/DCMALH-VLN/blob/main/thesis.pdf" target="_blank" class="project-btn">THESIS ↗</a>
+                            <a href="https://zebirds.github.io/DCMALH-VLN/" target="_blank" rel="noopener noreferrer" class="project-btn">SITE ↗</a>
+                            <a href="https://github.com/ZEbirds/DCMALH-VLN" target="_blank" rel="noopener noreferrer" class="project-btn">CODE ↗</a>
+                            <a href="https://github.com/ZEbirds/DCMALH-VLN/blob/main/poster.pptx" target="_blank" rel="noopener noreferrer" class="project-btn">POSTER ↗</a>
+                            <a href="https://github.com/ZEbirds/DCMALH-VLN/blob/main/thesis.pdf" target="_blank" rel="noopener noreferrer" class="project-btn">THESIS ↗</a>
                         </div>
                         <div class="project-tags">
                             <span class="project-tag">Zero-Shot VLN</span>
                             <span class="project-tag">3D Scene Graph</span>
                             <span class="project-tag">Episodic Memory</span>
+                            <span class="project-tag">Hydra / TSDF</span>
                         </div>
                     </div>
                 </div>
@@ -462,12 +574,13 @@
                             <span class="project-badge">IEEE RA-L / ICRA 2026</span>
                             <span class="project-year">2025</span>
                         </div>
-                        <h3 class="project-title">OpenIN: Open-vocabulary instance-oriented navigation in dynamic domestic environments</h3>
-                        <div class="project-authors">Y. Tang, M. Wang, Y. Deng, <strong>Zibo Zheng</strong>, et al.</div>
-                        <div class="project-desc">A multimodal open-vocabulary navigation system featuring an online adaptation mechanism for lifelong navigation in dynamic domestic environments.</div>
+                        <h3 class="project-title">OpenIN: Open-Vocabulary Instance-Oriented Navigation in Dynamic Domestic Environments</h3>
+                        <div class="project-authors">Y. Tang, M. Wang, Y. Deng, <strong>Zibo Zheng</strong>, J. Deng, S. Zuo, Y. Yue†</div>
+                        <div class="project-desc" data-i18n="proj.2.desc">A multimodal open-vocabulary navigation system supporting intent-, semantic-, and instance-level instructions with an online CRSG adaptation mechanism for lifelong navigation in dynamic domestic environments.</div>
                         <div class="project-links">
-                            <a href="https://openin-nav.github.io/" target="_blank" class="project-btn">SITE ↗</a>
-                            <a href="https://arxiv.org/abs/2501.04279" target="_blank" class="project-btn">PAPER ↗</a>
+                            <a href="https://openin-nav.github.io/" target="_blank" rel="noopener noreferrer" class="project-btn">SITE ↗</a>
+                            <a href="https://arxiv.org/abs/2501.04279" target="_blank" rel="noopener noreferrer" class="project-btn">ARXIV ↗</a>
+                            <a href="https://doi.org/10.48550/arXiv.2501.04279" target="_blank" rel="noopener noreferrer" class="project-btn">DOI ↗</a>
                         </div>
                         <div class="project-tags">
                             <span class="project-tag">Scene Graph</span>
@@ -484,14 +597,14 @@
                     <div class="project-content">
                         <div class="project-meta">
                             <span class="project-badge">IROS 2025</span>
-                            <span class="project-year">2024</span>
+                            <span class="project-year">2025</span>
                         </div>
-                        <h3 class="project-title">OpenObject-NAV: Open-vocabulary Object-oriented Navigation based on Dynamic Carrier-relationship Scene Graph</h3>
-                        <div class="project-authors">Y. Tang, M. Wang, <strong>Zibo Zheng* (Co-third)</strong>, Y. Deng, et al.</div>
-                        <div class="project-desc">A semantic navigation framework introducing the Carrier-Relationship Scene Graph (CRSG) and an MDP-based strategy guided by LLM commonsense.</div>
+                        <h3 class="project-title">OpenObject-NAV: Open-Vocabulary Object-Oriented Navigation Based on Dynamic Carrier-Relationship Scene Graph</h3>
+                        <div class="project-authors">Y. Tang, M. Wang, Y. Deng*, <strong>Zibo Zheng*</strong>, J. Zhong*, Y. Yue†</div>
+                        <div class="project-desc" data-i18n="proj.3.desc">A semantic navigation framework introducing the Carrier-Relationship Scene Graph (CRSG) to separate static carriers from movable objects, paired with an MDP-based strategy guided by LLM commonsense.</div>
                         <div class="project-links">
-                            <a href="https://openobject-nav.github.io/" target="_blank" class="project-btn">SITE ↗</a>
-                            <a href="https://arxiv.org/abs/2409.18743" target="_blank" class="project-btn">PAPER ↗</a>
+                            <a href="https://openobject-nav.github.io/" target="_blank" rel="noopener noreferrer" class="project-btn">SITE ↗</a>
+                            <a href="https://arxiv.org/abs/2409.18743" target="_blank" rel="noopener noreferrer" class="project-btn">ARXIV ↗</a>
                         </div>
                         <div class="project-tags">
                             <span class="project-tag">Scene Graph</span>
@@ -507,14 +620,14 @@
                     </div>
                     <div class="project-content">
                         <div class="project-meta">
-                            <span class="project-badge">Course Project</span>
+                            <span class="project-badge" data-i18n="proj.4.badge">Course Project</span>
                             <span class="project-year">2025</span>
                         </div>
-                        <h3 class="project-title">Autonomous Smart Fish Feeder</h3>
-                        <div class="project-authors">Advisor: Prof. Yong Ren</div>
-                        <div class="project-desc">A solar-powered, wind-resistant autonomous fish feeder featuring modular pneumatic dispersion and an automated self-cleaning control system.</div>
+                        <h3 class="project-title" data-i18n="proj.4.title">Autonomous Outdoor Smart Fish Feeder</h3>
+                        <div class="project-authors" data-i18n-html="proj.4.authors"><strong>Zibo Zheng</strong> (Advisor: Prof. Yong Ren)</div>
+                        <div class="project-desc" data-i18n="proj.4.desc">A solar-powered, wind-resistant (80 km/h gusts, GM = 2.043 m) autonomous outdoor fish feeder built with Raspberry Pi and MATLAB, featuring modular pneumatic dispersal and a water-flow-driven weekly self-cleaning mechanism.</div>
                         <div class="project-links">
-                            <a href="https://github.com/ZEbirds/Autonomous-Fish-Feeder" target="_blank" class="project-btn">CODE ↗</a>
+                            <a href="https://github.com/ZEbirds/Autonomous-Fish-Feeder" target="_blank" rel="noopener noreferrer" class="project-btn">CODE ↗</a>
                         </div>
                         <div class="project-tags">
                             <span class="project-tag">Mechanical Design</span>
@@ -526,172 +639,454 @@
             </section>
 
             <section id="education" class="scroll-section">
-                <h2>Education</h2>
-                
-                <div class="timeline-item">
-                    <div class="timeline-left">
-                        <div class="timeline-date">2026 — Present</div>
-                        <img src="University-of-Pennsylvania_thumb.png" alt="UPenn" class="timeline-logo">
-                    </div>
-                    <div class="timeline-right">
-                        <h3>University of Pennsylvania</h3>
-                        <div class="timeline-subtitle">M.S.E in Robotics</div>
-                    </div>
-                </div>
+                <h2 data-i18n="sec.education">Education</h2>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">2022 — 2026</div>
+                        <div class="timeline-date" data-i18n="edu.unnc.date">Sep 2022 — Jul 2026</div>
                         <img src="UoN-Logo.jpg" alt="UNNC" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>University of Nottingham Ningbo China</h3>
-                        <div class="timeline-subtitle">BEng (Hons) in Mechanical Engineering</div>
-                        <div class="timeline-desc">Rank: 2/65. Thesis: <em>SMEAC-Nav: A Semantic Memory-Enhanced Framework for Long-Horizon Embodied Navigation.</em></div>
+                        <h3 data-i18n="edu.unnc.school">University of Nottingham Ningbo China (UNNC)</h3>
+                        <div class="timeline-subtitle" data-i18n="edu.unnc.degree">BEng (Hons) in Mechanical Engineering · First Class Honours</div>
+                        <div class="timeline-desc" data-i18n-html="edu.unnc.desc">Final Mark: 81/100 · Major GPA: 3.93/4.00 · Rank: 1/65. Thesis: <em>Dual-Channel Memory Architecture for Long-Horizon Vision-Language Navigation.</em></div>
                     </div>
                 </div>
             </section>
 
             <section id="experience" class="scroll-section">
-                <h2>Experience</h2>
+                <h2 data-i18n="sec.experience">Experience</h2>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">Mar 2026 — Present</div>
-                        <img src="Zj-homanoid-logo.webp" alt="Zhejiang Humanoid" class="timeline-logo">
+                        <div class="timeline-date" data-i18n="exp.1.date">Oct 2026 — Present</div>
+                        <img src="AIR-logo.png" alt="Tsinghua AIR" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>Navigation Algorithm Intern</h3>
-                        <div class="timeline-subtitle">Zhejiang Humanoid Robot Innovation Center</div>
-                        <div class="timeline-desc">Deploying VLN models onto physical humanoid robot platforms by optimizing a hierarchical decision-making architecture. Engineered a simulation pipeline generating 100k+ instruction-trajectory pairs to accelerate VLA model training.</div>
+                        <h3 data-i18n="exp.1.title">Research Intern</h3>
+                        <div class="timeline-subtitle" data-i18n-html="exp.1.sub"><a href="https://air-dream.netlify.app/" target="_blank" rel="noopener noreferrer" class="inline-link">AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</a> (Advisor: Prof. Xianyuan Zhan)</div>
+                        <div class="timeline-desc" data-i18n="exp.1.desc">Built sequential in-context manipulation tasks across ManiSkill/SAPIEN and Isaac Sim (4,000 counterfactual pairs, ~6.09M frames in LeRobot v3) with a cross-host closed-loop evaluation pipeline. Adapted video-conditioned in-context policies (ACT / One-Shot Visual Imitation), standardized large-scale robot/UMI datasets, and built an indoor Real2Sim pipeline (3DGS to USD/MuJoCo).</div>
                     </div>
                 </div>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">Mar 2024 — May 2025</div>
+                        <div class="timeline-date" data-i18n="exp.2.date">Sep 2026 — Present</div>
                         <img src="BIT-logo.png" alt="BIT" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>Undergraduate Research Assistant</h3>
-                        <div class="timeline-subtitle">Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)</div>
-                        <div class="timeline-desc">Proposed the Carrier-Relationship Scene Graph (CRSG) to distinguish static carriers and movable objects. Developed an instance navigation strategy integrating commonsense knowledge from LLMs and visual-language feature similarity.</div>
+                        <h3 data-i18n="exp.2.title">Research Assistant</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.2.sub">Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)</div>
+                        <div class="timeline-desc" data-i18n="exp.2.desc">Co-designed a 5-layer physical state-belief and typed relation graph for action-conditioned affordance propagation, Bayesian online updating, VOI-based active verification, and 3DGS-assisted response reuse. Built the simulation environment, mobile manipulation skill library, and decoupled evaluation benchmarks under partial observability.</div>
                     </div>
                 </div>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">Aug 2024 — Oct 2024</div>
+                        <div class="timeline-date" data-i18n="exp.3.date">Mar 2026 — Jul 2026</div>
+                        <img src="Zj-homanoid-logo.webp" alt="Zhejiang Humanoid" class="timeline-logo">
+                    </div>
+                    <div class="timeline-right">
+                        <h3 data-i18n="exp.3.title">Algorithm Intern</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.3.sub">Zhejiang Humanoid Robot Innovation Center, Ningbo, China</div>
+                        <div class="timeline-desc" data-i18n="exp.3.desc">Optimized image-annotation visual priors in RynnBrain VLN and fine-tuned a closed-loop DexVLA pipeline (Qwen2-VL + ScaleDP) with a 30-step Action Chunking dataset for instruction following in Habitat. Enhanced Genie Envisioner world model action-conditioning by injecting explicit Motion Vectors into Cross-Attention modules.</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-left">
+                        <div class="timeline-date" data-i18n="exp.4.date">Mar 2024 — May 2025</div>
+                        <img src="BIT-logo.png" alt="BIT" class="timeline-logo">
+                    </div>
+                    <div class="timeline-right">
+                        <h3 data-i18n="exp.4.title">Research Assistant</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.4.sub">Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)</div>
+                        <div class="timeline-desc" data-i18n="exp.4.desc">Proposed the Carrier-Relationship Scene Graph (CRSG) and an LLM-guided MDP strategy for open-vocabulary object navigation validated in Habitat and on real robots (IROS 2025). Extended the framework with online adaptation and multimodal target prioritization across five reproduced baselines (IEEE RA-L / ICRA 2026).</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-left">
+                        <div class="timeline-date" data-i18n="exp.5.date">Aug 2024 — Oct 2024</div>
                         <img src="Anker-logo.png" alt="Anker" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>Algorithm & Platform Intern</h3>
-                        <div class="timeline-subtitle">Anker Innovations Technology</div>
-                        <div class="timeline-desc">Implemented C++ peak detection methods for dToF depth estimation. Built a real-time data pipeline linked with a PyQtGraph frontend for 3D point cloud rendering and signal analysis.</div>
+                        <h3 data-i18n="exp.5.title">Algorithm & Platform Intern</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.5.sub">Anker Innovations Technology, Shenzhen, China</div>
+                        <div class="timeline-desc" data-i18n="exp.5.desc">Implemented C++ centroid and three-point peak detection with statistical/radius filtering for dToF depth estimation. Built a real-time 3D point cloud processing pipeline linked with a PyQtGraph frontend.</div>
                     </div>
                 </div>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">Jun 2024 — Nov 2024</div>
+                        <div class="timeline-date" data-i18n="exp.6.date">Jun 2024 — Nov 2024</div>
                         <img src="UoN-Logo.jpg" alt="UNNC" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>Undergraduate Research Assistant</h3>
-                        <div class="timeline-subtitle">UNNC (Advisor: Dr. Adam Rushworth)</div>
-                        <div class="timeline-desc">Designed a multi-sensor fusion platform integrating 4D LiDAR (Unitree AD10) and millimeter-wave radar targeting disaster response. Built the hardware integration framework and implemented ROS Noetic synchronization modules.</div>
+                        <h3 data-i18n="exp.6.title">Undergraduate Researcher</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.6.sub">UNNC (Advisor: Dr. Adam Rushworth)</div>
+                        <div class="timeline-desc" data-i18n="exp.6.desc">Designed a dust-proof multi-sensor platform in SolidWorks integrating 4D LiDAR (Unitree AD10), millimeter-wave radar, and IMU for low-visibility disaster response. Implemented ROS synchronization and benchmarked A-LOAM, Cartographer, and LIO-SAM on campus datasets.</div>
                     </div>
                 </div>
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date">Jul 2023 — May 2024</div>
+                        <div class="timeline-date" data-i18n="exp.7.date">Jul 2023 — May 2024</div>
                         <img src="Cambridge.png" alt="Cambridge" class="timeline-logo">
                     </div>
                     <div class="timeline-right">
-                        <h3>Research Intern</h3>
-                        <div class="timeline-subtitle">University of Cambridge (Advisor: Prof. Fumiya Iida)</div>
-                        <div class="timeline-desc">Developed Kalman filter sensor fusion algorithms integrating LiDAR, radar, and camera data. Designed an automatic parameter optimization pipeline reducing trajectory error by 40% and improving obstacle avoidance to 98%.</div>
+                        <h3 data-i18n="exp.7.title">Research Intern</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.7.sub">University of Cambridge (Advisor: Prof. Fumiya Iida)</div>
+                        <div class="timeline-desc" data-i18n="exp.7.desc">Developed Kalman filter sensor fusion algorithms (LiDAR, radar, camera) with automated MATLAB parameter optimization, reducing trajectory error by ~40% and improving obstacle avoidance to 98%. Implemented classical/RL planners and authored a single-author SLAM review (ICIAAI 2024).</div>
                     </div>
                 </div>
             </section>
 
             <section id="publications" class="scroll-section">
-                <h2>Publications</h2>
+                <h2 data-i18n="sec.publications">Publications</h2>
+                <p class="pub-note" data-i18n="pub.note">* denotes equal contribution; † denotes corresponding author.</p>
 
                 <div class="pub-item">
-                    <div class="pub-title">OpenObject-NAV: Open-vocabulary Object-oriented Navigation based on Dynamic Carrier-relationship Scene Graph</div>
-                    <div class="pub-authors">Y. Tang, M. Wang, <strong>Zibo Zheng* (Co-third)</strong>, Y. Deng, et al.</div>
-                    <div class="pub-venue">2025 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)</div>
+                    <div class="pub-title">OpenIN: Open-Vocabulary Instance-Oriented Navigation in Dynamic Domestic Environments</div>
+                    <div class="pub-authors">Yujie Tang, Meiling Wang, Yinan Deng, <strong>Zibo Zheng</strong>, Jingchuan Deng, Sibo Zuo, and Yufeng Yue†</div>
+                    <div class="pub-venue" data-i18n="pub.1.venue">IEEE Robotics and Automation Letters (RA-L), 2025 · Presented at ICRA 2026</div>
+                    <div class="pub-links">
+                        <a href="https://doi.org/10.48550/arXiv.2501.04279" target="_blank" rel="noopener noreferrer" class="project-btn">DOI ↗</a>
+                        <a href="https://arxiv.org/abs/2501.04279" target="_blank" rel="noopener noreferrer" class="project-btn">ARXIV ↗</a>
+                        <a href="https://openin-nav.github.io/" target="_blank" rel="noopener noreferrer" class="project-btn">WEBSITE ↗</a>
+                    </div>
                 </div>
 
                 <div class="pub-item">
-                    <div class="pub-title">OpenIN: Open-vocabulary instance-oriented navigation in dynamic domestic environments</div>
-                    <div class="pub-authors">Y. Tang, M. Wang, Y. Deng, <strong>Zibo Zheng</strong>, et al.</div>
-                    <div class="pub-venue">IEEE Robotics and Automation Letters (RA-L), 2025</div>
+                    <div class="pub-title">OpenObject-NAV: Open-Vocabulary Object-Oriented Navigation Based on Dynamic Carrier-Relationship Scene Graph</div>
+                    <div class="pub-authors">Yujie Tang, Meiling Wang, Yinan Deng*, <strong>Zibo Zheng*</strong>, Jiagui Zhong*, and Yufeng Yue†</div>
+                    <div class="pub-venue" data-i18n="pub.2.venue">IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2025</div>
+                    <div class="pub-links">
+                        <a href="https://arxiv.org/abs/2409.18743" target="_blank" rel="noopener noreferrer" class="project-btn">ARXIV ↗</a>
+                        <a href="https://openobject-nav.github.io/" target="_blank" rel="noopener noreferrer" class="project-btn">WEBSITE ↗</a>
+                    </div>
                 </div>
 
                 <div class="pub-item">
-                    <div class="pub-title">The development and analysis of 3D feature Reconstruction Technology for Service Robot Slam system in restaurant environment</div>
+                    <div class="pub-title">The Development and Analysis of 3D Feature Reconstruction Technology for Service Robot SLAM System in Restaurant Environment</div>
                     <div class="pub-authors"><strong>Zibo Zheng</strong></div>
-                    <div class="pub-venue">2024 2nd International Conference on Image, Algorithms and Artificial Intelligence (ICIAAI 2024)</div>
+                    <div class="pub-venue" data-i18n="pub.3.venue">2nd International Conference on Image, Algorithms and Artificial Intelligence (ICIAAI), 2024</div>
+                    <div class="pub-links">
+                        <a href="https://www.atlantis-press.com/proceedings/iciaai-24/126004131" target="_blank" rel="noopener noreferrer" class="project-btn">PAPER ↗</a>
+                    </div>
                 </div>
             </section>
 
             <section id="awards" class="scroll-section">
-                <h2>Awards</h2>
+                <h2 data-i18n="sec.awards">Awards</h2>
                 <ul class="awards-list">
-                    <li><strong>National Scholarship</strong> (2024/2025, Top 0.2%)</li>
-                    <li><strong>Provincial Outstanding Graduate</strong> (Top 3%)</li>
-                    <li><strong>Provost's Scholarship</strong> (2023/2024 & 2024/2025, Top 5%)</li>
+                    <li data-i18n-html="award.1"><strong>National Scholarship</strong> (2024–2025, Top 0.2%, Ministry of Education of China)</li>
+                    <li data-i18n-html="award.2"><strong>Zhejiang Provincial Outstanding Graduate</strong> (2026, Top 3%, Zhejiang Province)</li>
+                    <li data-i18n-html="award.3"><strong>Provost's Scholarship</strong> (2024–2025, Top 5%, University of Nottingham Ningbo China)</li>
+                    <li data-i18n-html="award.4"><strong>Dean's Scholarship</strong> (2025–2026, Top 10%, University of Nottingham Ningbo China)</li>
                 </ul>
             </section>
 
             <section id="hobbies" class="scroll-section">
-                <h2>Hobbies</h2>
+                <h2 data-i18n="sec.hobbies">Hobbies</h2>
                 <div class="prose">
-                    <p>Outside of research and coding, I am an active participant in street dance culture. As the Popping Team Leader of the Shuffle Crew Dance Society at UNNC, I organized training sessions and coordinated collaborations with local studios.</p>
-                    <p>I recently led my team to win 2nd place in the 4v4 Freestyle at the 2nd Ningbo Intercollegiate Street Dance Competition. This passion keeps me physically active and significantly enhances my teamwork skills and stage presence!</p>
+                    <p data-i18n="hobbies.p1">Outside of research and coding, I am an active participant in street dance culture. During my undergraduate years at UNNC, I served as the Popping Team Leader of the Shuffle Crew Dance Society, organizing training sessions and coordinating collaborations with local studios.</p>
+                    <p data-i18n="hobbies.p2">I led my team to win 2nd place in the 4v4 Freestyle at the 2nd Ningbo Intercollegiate Street Dance Competition. This passion keeps me physically active and significantly enhances my teamwork skills and stage presence!</p>
                 </div>
             </section>
 
             <div class="visitor-map-container">
-                <h2>Visitor Traffic</h2>
+                <h2 data-i18n="sec.visitors">Visitor Traffic</h2>
                 <div class="visitor-map-widget">
                     <script type="text/javascript" id="mmvst_globe" src="https://mapmyvisitors.com/globe.js?d=LN5_xm-1LRvtbyq7vrwpdBR33vnc-8bLhdqsipNkJzY"></script>
                 </div>
+                <footer class="site-footer" data-i18n="site.footer">© 2026 Zibo Zheng · Last updated Dec 2026</footer>
             </div>
 
         </div>
     </div>
 
     <script>
+        const TRANSLATIONS = {
+            en: {
+                pageTitle: "Zibo Zheng | Robotics Researcher",
+                "nav.logo": "Zibo Zheng",
+                "nav.about": "About",
+                "nav.news": "News",
+                "nav.projects": "Projects",
+                "nav.education": "Education",
+                "nav.experience": "Experience",
+                "nav.publications": "Publications",
+                "nav.awards": "Awards",
+                "sidebar.name": "Zibo Zheng",
+                "sidebar.title": "Robotics Researcher",
+                "sidebar.inst": "Research Intern @ Tsinghua AIR",
+                "sidebar.interestsTitle": "Research Interests",
+                "sidebar.interest1": "Embodied AI",
+                "sidebar.interest2": "In-Context Robot Learning",
+                "sidebar.interest3": "Vision-Language-Action (VLA)",
+                "sidebar.interest4": "Vision-Language Navigation (VLN)",
+                "sidebar.interest5": "3D Scene Representations",
+                "sec.about": "About",
+                "sec.news": "News",
+                "sec.projects": "Projects",
+                "sec.education": "Education",
+                "sec.experience": "Experience",
+                "sec.publications": "Publications",
+                "sec.awards": "Awards",
+                "sec.hobbies": "Hobbies",
+                "sec.visitors": "Visitor Traffic",
+                "about.p1": "Hello! I received my BEng (Hons) in Mechanical Engineering with <strong>First Class Honours</strong> (Rank 1/65) from the <strong>University of Nottingham Ningbo China (UNNC)</strong> in July 2026. Currently, I am a Research Intern at the <a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\"><strong>AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</strong></a> (advised by Prof. Xianyuan Zhan), and a Research Assistant at the <strong>Beijing Institute of Technology (BIT)</strong> (advised by Prof. Yufeng Yue).",
+                "about.p2": "My research focuses on <strong>Embodied AI</strong>, spanning <strong>In-Context Robot Learning</strong>, <strong>Vision-Language-Action (VLA) models</strong>, <strong>Vision-Language Navigation (VLN)</strong>, and <strong>3D Scene Representations</strong>. My long-term career goal is to become an industry researcher, dedicated to bridging high-level natural language instructions with low-level physical robot behaviors, ultimately developing truly user-friendly home service robots.",
+                "news.1": "Joined the <a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\"><strong>AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</strong></a> as a Research Intern (advised by Prof. Xianyuan Zhan).",
+                "news.2": "Joined <strong>Beijing Institute of Technology (BIT)</strong> as a Research Assistant (advised by Prof. Yufeng Yue), working on relational physical affordance mapping.",
+                "news.3": "Graduated from <strong>UNNC</strong> with <strong>First Class Honours</strong> (<strong>Rank 1/65</strong>)! 🎓",
+                "news.4": "Our IEEE RA-L paper \"OpenIN\" was presented at <strong>ICRA 2026</strong>!",
+                "news.5": "Honored to receive the <strong>Zhejiang Provincial Outstanding Graduate</strong> (Top 3%) and <strong>National Scholarship</strong> (Top 0.2%)! 🎉",
+                "news.6": "Joined <strong>Zhejiang Humanoid Robot Innovation Center</strong> as an Algorithm Intern.",
+                "news.7": "Our paper \"OpenObject-NAV\" was accepted to <strong>IROS 2025</strong>!",
+                "proj.1.badge": "Undergraduate Thesis",
+                "proj.1.authors": "<strong>Zibo Zheng</strong> (Advisor: Dr. Adam Rushworth)",
+                "proj.1.desc": "A dual-channel navigation architecture decoupling a hierarchical 3D scene graph (TSDF & Hydra) from vectorized experiential memory with context-aware pruning. Paired with 4D frontier scoring and a retreat safety filter, it achieves 42.41% ISR and 71.43% OSR on LHPR-VLN.",
+                "proj.2.desc": "A multimodal open-vocabulary navigation system supporting intent-, semantic-, and instance-level instructions with an online CRSG adaptation mechanism for lifelong navigation in dynamic domestic environments.",
+                "proj.3.desc": "A semantic navigation framework introducing the Carrier-Relationship Scene Graph (CRSG) to separate static carriers from movable objects, paired with an MDP-based strategy guided by LLM commonsense.",
+                "proj.4.badge": "Course Project",
+                "proj.4.title": "Autonomous Outdoor Smart Fish Feeder",
+                "proj.4.authors": "<strong>Zibo Zheng</strong> (Advisor: Prof. Yong Ren)",
+                "proj.4.desc": "A solar-powered, wind-resistant (80 km/h gusts, GM = 2.043 m) autonomous outdoor fish feeder built with Raspberry Pi and MATLAB, featuring modular pneumatic dispersal and a water-flow-driven weekly self-cleaning mechanism.",
+                "edu.unnc.date": "Sep 2022 — Jul 2026",
+                "edu.unnc.school": "University of Nottingham Ningbo China (UNNC)",
+                "edu.unnc.degree": "BEng (Hons) in Mechanical Engineering · First Class Honours",
+                "edu.unnc.desc": "Final Mark: 81/100 · Major GPA: 3.93/4.00 · Rank: 1/65. Thesis: <em>Dual-Channel Memory Architecture for Long-Horizon Vision-Language Navigation.</em>",
+                "exp.1.date": "Oct 2026 — Present",
+                "exp.1.title": "Research Intern",
+                "exp.1.sub": "<a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\">AIR-DREAM Lab, Institute for AI Industry Research (AIR), Tsinghua University</a> (Advisor: Prof. Xianyuan Zhan)",
+                "exp.1.desc": "Built sequential in-context manipulation tasks across ManiSkill/SAPIEN and Isaac Sim (4,000 counterfactual pairs, ~6.09M frames in LeRobot v3) with a cross-host closed-loop evaluation pipeline. Adapted video-conditioned in-context policies (ACT / One-Shot Visual Imitation), standardized large-scale robot/UMI datasets, and built an indoor Real2Sim pipeline (3DGS to USD/MuJoCo).",
+                "exp.2.date": "Sep 2026 — Present",
+                "exp.2.title": "Research Assistant",
+                "exp.2.sub": "Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)",
+                "exp.2.desc": "Co-designed a 5-layer physical state-belief and typed relation graph for action-conditioned affordance propagation, Bayesian online updating, VOI-based active verification, and 3DGS-assisted response reuse. Built the simulation environment, mobile manipulation skill library, and decoupled evaluation benchmarks under partial observability.",
+                "exp.3.date": "Mar 2026 — Jul 2026",
+                "exp.3.title": "Algorithm Intern",
+                "exp.3.sub": "Zhejiang Humanoid Robot Innovation Center, Ningbo, China",
+                "exp.3.desc": "Optimized image-annotation visual priors in RynnBrain VLN and fine-tuned a closed-loop DexVLA pipeline (Qwen2-VL + ScaleDP) with a 30-step Action Chunking dataset for instruction following in Habitat. Enhanced Genie Envisioner world model action-conditioning by injecting explicit Motion Vectors into Cross-Attention modules.",
+                "exp.4.date": "Mar 2024 — May 2025",
+                "exp.4.title": "Research Assistant",
+                "exp.4.sub": "Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)",
+                "exp.4.desc": "Proposed the Carrier-Relationship Scene Graph (CRSG) and an LLM-guided MDP strategy for open-vocabulary object navigation validated in Habitat and on real robots (IROS 2025). Extended the framework with online adaptation and multimodal target prioritization across five reproduced baselines (IEEE RA-L / ICRA 2026).",
+                "exp.5.date": "Aug 2024 — Oct 2024",
+                "exp.5.title": "Algorithm & Platform Intern",
+                "exp.5.sub": "Anker Innovations Technology, Shenzhen, China",
+                "exp.5.desc": "Implemented C++ centroid and three-point peak detection with statistical/radius filtering for dToF depth estimation. Built a real-time 3D point cloud processing pipeline linked with a PyQtGraph frontend.",
+                "exp.6.date": "Jun 2024 — Nov 2024",
+                "exp.6.title": "Undergraduate Researcher",
+                "exp.6.sub": "UNNC (Advisor: Dr. Adam Rushworth)",
+                "exp.6.desc": "Designed a dust-proof multi-sensor platform in SolidWorks integrating 4D LiDAR (Unitree AD10), millimeter-wave radar, and IMU for low-visibility disaster response. Implemented ROS synchronization and benchmarked A-LOAM, Cartographer, and LIO-SAM on campus datasets.",
+                "exp.7.date": "Jul 2023 — May 2024",
+                "exp.7.title": "Research Intern",
+                "exp.7.sub": "University of Cambridge (Advisor: Prof. Fumiya Iida)",
+                "exp.7.desc": "Developed Kalman filter sensor fusion algorithms (LiDAR, radar, camera) with automated MATLAB parameter optimization, reducing trajectory error by ~40% and improving obstacle avoidance to 98%. Implemented classical/RL planners and authored a single-author SLAM review (ICIAAI 2024).",
+                "pub.note": "* denotes equal contribution; † denotes corresponding author.",
+                "pub.1.venue": "IEEE Robotics and Automation Letters (RA-L), 2025 · Presented at ICRA 2026",
+                "pub.2.venue": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2025",
+                "pub.3.venue": "2nd International Conference on Image, Algorithms and Artificial Intelligence (ICIAAI), 2024",
+                "award.1": "<strong>National Scholarship</strong> (2024–2025, Top 0.2%, Ministry of Education of China)",
+                "award.2": "<strong>Zhejiang Provincial Outstanding Graduate</strong> (2026, Top 3%, Zhejiang Province)",
+                "award.3": "<strong>Provost's Scholarship</strong> (2024–2025, Top 5%, University of Nottingham Ningbo China)",
+                "award.4": "<strong>Dean's Scholarship</strong> (2025–2026, Top 10%, University of Nottingham Ningbo China)",
+                "hobbies.p1": "Outside of research and coding, I am an active participant in street dance culture. During my undergraduate years at UNNC, I served as the Popping Team Leader of the Shuffle Crew Dance Society, organizing training sessions and coordinating collaborations with local studios.",
+                "hobbies.p2": "I led my team to win 2nd place in the 4v4 Freestyle at the 2nd Ningbo Intercollegiate Street Dance Competition. This passion keeps me physically active and significantly enhances my teamwork skills and stage presence!",
+                "site.footer": "© 2026 Zibo Zheng · Last updated Dec 2026"
+            },
+            zh: {
+                pageTitle: "郑子博 | 机器人研究者",
+                "nav.logo": "郑子博",
+                "nav.about": "关于",
+                "nav.news": "动态",
+                "nav.projects": "项目",
+                "nav.education": "教育背景",
+                "nav.experience": "科研与实习",
+                "nav.publications": "论文发表",
+                "nav.awards": "荣誉奖项",
+                "sidebar.name": "郑子博",
+                "sidebar.title": "机器人研究者",
+                "sidebar.inst": "科研实习生 @ 清华大学 AIR",
+                "sidebar.interestsTitle": "研究方向",
+                "sidebar.interest1": "具身智能 (Embodied AI)",
+                "sidebar.interest2": "上下文机器人学习 (ICL)",
+                "sidebar.interest3": "视觉-语言-动作模型 (VLA)",
+                "sidebar.interest4": "视觉-语言导航 (VLN)",
+                "sidebar.interest5": "三维场景表征",
+                "sec.about": "关于我",
+                "sec.news": "最新动态",
+                "sec.projects": "代表项目",
+                "sec.education": "教育背景",
+                "sec.experience": "科研与实习经历",
+                "sec.publications": "论文发表",
+                "sec.awards": "荣誉奖项",
+                "sec.hobbies": "兴趣爱好",
+                "sec.visitors": "访客统计",
+                "about.p1": "你好！我于 2026 年 7 月毕业于<strong>宁波诺丁汉大学 (UNNC)</strong> 机械工程专业，获<strong>一等荣誉学位</strong>（专业排名 1/65）。目前，我在<a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\"><strong>清华大学智能产业研究院 (AIR) AIR-DREAM 实验室</strong></a>担任科研实习生（导师：詹仙园教授），并同时在<strong>北京理工大学 (BIT)</strong> 担任研究助理（导师：岳裕丰教授）。",
+                "about.p2": "我的研究聚焦于<strong>具身智能 (Embodied AI)</strong>，涵盖<strong>上下文机器人学习 (In-Context Robot Learning)</strong>、<strong>视觉-语言-动作模型 (VLA)</strong>、<strong>视觉-语言导航 (VLN)</strong> 及<strong>三维场景表征</strong>。我的长期职业目标是成为一名工业界研究员，致力于打通高层自然语言指令与底层物理机器人行为之间的鸿沟，打造真正易用的家庭服务机器人。",
+                "news.1": "加入<a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\"><strong>清华大学智能产业研究院 (AIR) AIR-DREAM 实验室</strong></a>担任科研实习生（导师：詹仙园教授）。",
+                "news.2": "加入<strong>北京理工大学 (BIT)</strong> 担任研究助理（导师：岳裕丰教授），开展关系物理可供性建图研究。",
+                "news.3": "以<strong>一等荣誉学位</strong>（专业排名 <strong>1/65</strong>）毕业于<strong>宁波诺丁汉大学 (UNNC)</strong>！🎓",
+                "news.4": "IEEE RA-L 论文 \"OpenIN\" 于 <strong>ICRA 2026</strong> 现场展示！",
+                "news.5": "荣获<strong>浙江省优秀毕业生</strong>（前 3%）与<strong>国家奖学金</strong>（前 0.2%）！🎉",
+                "news.6": "加入<strong>浙江人形机器人创新中心</strong>担任算法实习生。",
+                "news.7": "论文 \"OpenObject-NAV\" 被机器人顶级会议 <strong>IROS 2025</strong> 录用！",
+                "proj.1.badge": "本科毕业设计",
+                "proj.1.authors": "<strong>郑子博</strong>（导师：Dr. Adam Rushworth）",
+                "proj.1.desc": "提出面向零样本长程 VLN 的双通道记忆架构，将基于 TSDF 与 Hydra 的层级三维场景图与支持上下文剪枝的向量化经验记忆解耦；结合 4D 前沿点评分与回退安全滤波，在 LHPR-VLN 上取得 42.41% ISR 与 71.43% OSR。",
+                "proj.2.desc": "面向动态家庭环境的多模态开放词汇导航系统，支持意图级、语义级与实例级指令，并引入在线 CRSG 自适应机制以实现长期持续导航。",
+                "proj.3.desc": "提出载体-关系场景图 (CRSG) 以区分静态载体与可移动物体，并结合基于大语言模型常识推理的 MDP 导航决策策略。",
+                "proj.4.badge": "课程项目",
+                "proj.4.title": "户外自主智能投鱼机 (Autonomous Outdoor Smart Fish Feeder)",
+                "proj.4.authors": "<strong>郑子博</strong>（导师：任勇教授）",
+                "proj.4.desc": "基于树莓派与 MATLAB 研发的太阳能抗风（80 km/h 阵风，GM = 2.043 m）户外自主智能投鱼机，集成模块化气动抛撒系统与水流驱动的每周自清洁机制。",
+                "edu.unnc.date": "2022.09 — 2026.07",
+                "edu.unnc.school": "宁波诺丁汉大学 (UNNC)",
+                "edu.unnc.degree": "机械工程 工学学士（荣誉）· 一等荣誉学位",
+                "edu.unnc.desc": "均分：81/100 · 专业 GPA：3.93/4.00 · 排名：1/65。毕业论文：<em>Dual-Channel Memory Architecture for Long-Horizon Vision-Language Navigation.</em>",
+                "exp.1.date": "2026.10 — 至今",
+                "exp.1.title": "科研实习生",
+                "exp.1.sub": "<a href=\"https://air-dream.netlify.app/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"inline-link\">清华大学智能产业研究院 (AIR) AIR-DREAM 实验室</a>（导师：詹仙园教授）",
+                "exp.1.desc": "在 ManiSkill/SAPIEN 与 Isaac Sim 中构建序列化上下文操作任务（4,000 组反事实样本、约 609 万帧，LeRobot v3 格式）及跨主机闭环评测管线；研发视频条件上下文策略（ACT / One-Shot Visual Imitation），参与开源机器人数据集标准化，并构建室内 3DGS→USD/MuJoCo 的 Real2Sim 管线。",
+                "exp.2.date": "2026.09 — 至今",
+                "exp.2.title": "研究助理",
+                "exp.2.sub": "北京理工大学（导师：岳裕丰教授）",
+                "exp.2.desc": "参与设计五层物理状态-信念及关系图，结合动作条件关系传播、在线贝叶斯更新、VOI 主动核验与 3DGS 记忆复用实现物理可供性建图；搭建部分可观测下的移动操作仿真环境、技能库及解耦评测基准。",
+                "exp.3.date": "2026.03 — 2026.07",
+                "exp.3.title": "算法实习生",
+                "exp.3.sub": "浙江人形机器人创新中心（宁波）",
+                "exp.3.desc": "优化 RynnBrain VLN 的图像标注视觉先验，并微调基于 Qwen2-VL 与 ScaleDP 的闭环 DexVLA 管线（30 步 Action Chunking）在 Habitat 中实现指令跟随；在 Genie Envisioner 世界模型中注入显式 Motion Vectors 以增强动作条件控制。",
+                "exp.4.date": "2024.03 — 2025.05",
+                "exp.4.title": "研究助理",
+                "exp.4.sub": "北京理工大学（导师：岳裕丰教授）",
+                "exp.4.desc": "提出载体-关系场景图 (CRSG) 与 LLM 常识引导的 MDP 开放词汇导航策略并在仿真与实机验证（IROS 2025）；进一步扩展在线自适应与多模态目标优先级策略，完成五种基线复现与评测（IEEE RA-L / ICRA 2026）。",
+                "exp.5.date": "2024.08 — 2024.10",
+                "exp.5.title": "算法与平台实习生",
+                "exp.5.sub": "安克创新科技股份有限公司（深圳）",
+                "exp.5.desc": "使用 C++ 实现质心法与三点选峰算法及滤波插值以提升 dToF 深度估计精度，并搭建连接后端三维处理与 PyQtGraph 前端的实时点云可视化管线。",
+                "exp.6.date": "2024.06 — 2024.11",
+                "exp.6.title": "本科生研究员",
+                "exp.6.sub": "宁波诺丁汉大学（导师：Dr. Adam Rushworth）",
+                "exp.6.desc": "在 SolidWorks 中设计集成宇树 AD10 4D 激光雷达、毫米波雷达与 IMU 的防尘多传感器平台；实现 ROS 时间同步并在校园点云数据集上对比评估 A-LOAM、Cartographer 与 LIO-SAM。",
+                "exp.7.date": "2023.07 — 2024.05",
+                "exp.7.title": "科研实习生",
+                "exp.7.sub": "剑桥大学（导师：Prof. Fumiya Iida）",
+                "exp.7.desc": "开发融合多传感器的卡尔曼滤波与 MATLAB 自动调参管线，使轨迹误差降低约 40%、动态避障率提升至 98%；实现多种路径规划算法，并以独立作者在 ICIAAI 2024 发表 SLAM 综述。",
+                "pub.note": "* 表示共同贡献；† 表示通讯作者。",
+                "pub.1.venue": "IEEE Robotics and Automation Letters (RA-L), 2025 · 于 ICRA 2026 展示",
+                "pub.2.venue": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2025",
+                "pub.3.venue": "2nd International Conference on Image, Algorithms and Artificial Intelligence (ICIAAI), 2024",
+                "award.1": "<strong>国家奖学金</strong>（2024–2025，前 0.2%，中华人民共和国教育部）",
+                "award.2": "<strong>浙江省普通高等学校优秀毕业生</strong>（2026，前 3%，浙江省教育厅）",
+                "award.3": "<strong>校长奖学金 (Provost's Scholarship)</strong>（2024–2025，前 5%，宁波诺丁汉大学）",
+                "award.4": "<strong>院长奖学金 (Dean's Scholarship)</strong>（2025–2026，前 10%，宁波诺丁汉大学）",
+                "hobbies.p1": "在科研与代码之外，我热衷于街舞文化。在 UNNC 本科期间，我担任 Shuffle Crew 街舞社 Popping 队队长，负责组织日常训练并与本地舞室开展交流合作。",
+                "hobbies.p2": "我曾带领团队在第二届宁波高校街舞联赛中获得 4v4 Freestyle 亚军。这份热爱不仅让我保持充沛的体能，也极大地锻炼了我的团队协作能力与舞台表现力！",
+                "site.footer": "© 2026 郑子博 · 更新于 2026 年 12 月"
+            }
+        };
+
         document.addEventListener("DOMContentLoaded", () => {
             const navbar = document.getElementById("navbar");
             const navLinks = document.querySelectorAll(".nav-link");
             const sections = document.querySelectorAll(".scroll-section");
+            const langToggle = document.getElementById("langToggle");
+            const langLabel = document.getElementById("langLabel");
+            const themeToggle = document.getElementById("themeToggle");
+            const themeIconSun = document.getElementById("themeIconSun");
+            const themeIconMoon = document.getElementById("themeIconMoon");
 
-            window.addEventListener("scroll", () => {
+            // 1. 滚动吸顶与导航高亮（修复顶部全选 Bug）
+            const updateScrollState = () => {
                 if (window.scrollY > 20) {
                     navbar.classList.add("scrolled");
                 } else {
                     navbar.classList.remove("scrolled");
                 }
 
-                let current = "";
+                let current = "about";
                 sections.forEach((section) => {
                     const sectionTop = section.offsetTop;
-                    if (scrollY >= sectionTop - 120) {
-                        current = section.getAttribute("id");
+                    if (window.scrollY >= sectionTop - 130) {
+                        const id = section.getAttribute("id");
+                        if (document.querySelector(`.nav-link[href="#${id}"]`)) {
+                            current = id;
+                        }
                     }
                 });
 
                 navLinks.forEach((link) => {
-                    link.classList.remove("active");
-                    if (link.getAttribute("href").includes(current)) {
-                        link.classList.add("active");
+                    link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+                });
+            };
+
+            window.addEventListener("scroll", updateScrollState, { passive: true });
+            updateScrollState();
+
+            // 2. 深浅色主题切换
+            const syncThemeIcon = () => {
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                themeIconSun.style.display = isDark ? "none" : "block";
+                themeIconMoon.style.display = isDark ? "block" : "none";
+                themeToggle.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+            };
+
+            syncThemeIcon();
+
+            themeToggle.addEventListener("click", () => {
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                if (isDark) {
+                    document.documentElement.removeAttribute("data-theme");
+                    try { localStorage.setItem("theme", "light"); } catch (e) {}
+                } else {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                    try { localStorage.setItem("theme", "dark"); } catch (e) {}
+                }
+                syncThemeIcon();
+            });
+
+            // 3. 中英文语言切换
+            let currentLang = "en";
+            try {
+                const savedLang = localStorage.getItem("lang");
+                if (savedLang === "zh" || savedLang === "en") {
+                    currentLang = savedLang;
+                }
+            } catch (e) {}
+
+            const applyLanguage = (lang) => {
+                const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+                document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+                document.title = dict.pageTitle;
+                langLabel.textContent = lang === "zh" ? "中文" : "English";
+
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n");
+                    if (dict[key] !== undefined) {
+                        el.textContent = dict[key];
                     }
                 });
+
+                document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n-html");
+                    if (dict[key] !== undefined) {
+                        el.innerHTML = dict[key];
+                    }
+                });
+            };
+
+            if (currentLang === "zh") {
+                applyLanguage("zh");
+            }
+
+            langToggle.addEventListener("click", () => {
+                currentLang = currentLang === "en" ? "zh" : "en";
+                try { localStorage.setItem("lang", currentLang); } catch (e) {}
+                applyLanguage(currentLang);
             });
         });
     </script>
