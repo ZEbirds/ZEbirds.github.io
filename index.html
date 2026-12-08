@@ -141,7 +141,7 @@
         }
 
         .nav-container {
-            max-width: 68rem; /* 🔑 精致紧凑宽度，与主体同宽保持左边缘垂直对齐 */
+            max-width: 70rem; /* 🔑 与主体同宽，兼顾行长舒适度与左边缘对齐 */
             width: 100%;
             margin: 0 auto;
             padding: 0 1.5rem;
@@ -204,7 +204,7 @@
            整体布局 (收窄主题内容宽度)
            ========================================= */
         .layout-wrapper {
-            max-width: 68rem; /* 🔑 精致紧凑宽度，兼顾留白与项目描述行高 */
+            max-width: 70rem; /* 🔑 黄金比例宽度，避免过窄折行或过宽松散 */
             margin: 5.25rem auto 2rem;
             padding: 0 1.5rem;
             display: grid;
@@ -214,8 +214,8 @@
 
         @media (min-width: 1024px) {
             .layout-wrapper {
-                grid-template-columns: 242px 1fr; /* 侧边栏与左上角对齐，右侧行宽约 750px */
-                gap: 3rem;
+                grid-template-columns: 244px 1fr; /* 侧边栏与左上角对齐，右侧行宽约 770px */
+                gap: 3.25rem;
             }
         }
 
@@ -223,7 +223,7 @@
            左侧：个人资料栏
            ========================================= */
         .sidebar { position: sticky; top: 5.25rem; text-align: center; }
-        .avatar { width: 100%; max-width: 242px; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: var(--avatar-shadow); }
+        .avatar { width: 100%; max-width: 244px; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: var(--avatar-shadow); }
         .profile-name { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--primary); margin-bottom: 0.2rem; }
         .profile-title { font-size: 1rem; color: var(--accent); font-weight: 500; margin-bottom: 0.2rem; }
         .profile-inst { color: var(--neutral-600); margin-bottom: 1.25rem; font-size: 0.85rem; }
@@ -384,7 +384,7 @@
             position: relative;
             z-index: 1;
             isolation: isolate;
-            flex: 0 0 232px; /* 🔑 视频框与右侧 3-4 行摘要视觉平衡 */
+            flex: 0 0 240px; /* 🔑 视频框与右侧 3-4 行摘要视觉平衡 */
             aspect-ratio: 16 / 9;
             border-radius: 0.45rem; overflow: hidden;
             border: 1px solid var(--neutral-200); background: var(--neutral-50);
@@ -726,18 +726,6 @@
 
                 <div class="timeline-item">
                     <div class="timeline-left">
-                        <div class="timeline-date" data-i18n="exp.4.date">Mar 2024 — May 2025</div>
-                        <img src="BIT-logo.png" alt="BIT" class="timeline-logo">
-                    </div>
-                    <div class="timeline-right">
-                        <h3 data-i18n="exp.4.title">Research Assistant</h3>
-                        <div class="timeline-subtitle" data-i18n="exp.4.sub">Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)</div>
-                        <div class="timeline-desc" data-i18n="exp.4.desc">Proposed the Carrier-Relationship Scene Graph (CRSG) and online open-vocabulary instance navigation validated in Habitat and real robots (IROS 2025, IEEE RA-L / ICRA 2026).</div>
-                    </div>
-                </div>
-
-                <div class="timeline-item collapsible-item is-hidden" data-group="experience">
-                    <div class="timeline-left">
                         <div class="timeline-date" data-i18n="exp.5.date">Aug 2024 — Oct 2024</div>
                         <img src="Anker-logo.png" alt="Anker" class="timeline-logo">
                     </div>
@@ -745,6 +733,18 @@
                         <h3 data-i18n="exp.5.title">Algorithm & Platform Intern</h3>
                         <div class="timeline-subtitle" data-i18n="exp.5.sub">Anker Innovations Technology, Shenzhen, China</div>
                         <div class="timeline-desc" data-i18n="exp.5.desc">Implemented C++ dToF peak detection and 3D point cloud filtering with a real-time PyQtGraph visualization pipeline.</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item collapsible-item is-hidden" data-group="experience">
+                    <div class="timeline-left">
+                        <div class="timeline-date" data-i18n="exp.4.date">Mar 2024 — May 2025</div>
+                        <img src="BIT-logo.png" alt="BIT" class="timeline-logo">
+                    </div>
+                    <div class="timeline-right">
+                        <h3 data-i18n="exp.4.title">Research Assistant</h3>
+                        <div class="timeline-subtitle" data-i18n="exp.4.sub">Beijing Institute of Technology (Advisor: Prof. Yufeng Yue)</div>
+                        <div class="timeline-desc" data-i18n="exp.4.desc">Proposed the Carrier-Relationship Scene Graph (CRSG) and online open-vocabulary instance navigation validated in Habitat and real robots (IROS 2025, IEEE RA-L / ICRA 2026).</div>
                     </div>
                 </div>
 
