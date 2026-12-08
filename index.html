@@ -75,6 +75,13 @@
         html {
             scroll-behavior: smooth;
             scroll-padding-top: 6.5rem;
+            font-size: 16px;
+        }
+
+        @media (min-width: 1200px) {
+            html {
+                font-size: 17.5px; /* 🔑 桌面宽屏下整体等比放大约 1.1 倍，字号更舒适且页面不再显空 */
+            }
         }
 
         * {
@@ -141,7 +148,7 @@
         }
 
         .nav-container {
-            max-width: 66rem; /* 🔑 保持原有 66rem 紧凑宽度，与主体同宽左对齐 */
+            max-width: 67.5rem; /* 🔑 与主体同宽左对齐，多出的 1.5rem 留给左侧栏与正文的间距 */
             width: 100%;
             margin: 0 auto;
             padding: 0 1.5rem;
@@ -204,7 +211,7 @@
            整体布局 (收窄主题内容宽度)
            ========================================= */
         .layout-wrapper {
-            max-width: 66rem; /* 🔑 保持原有 66rem 紧凑宽度 */
+            max-width: 67.5rem; /* 🔑 保持右侧正文原有比例，同时把左侧头像列微调左移一点点 */
             margin: 5.25rem auto 2rem;
             padding: 0 1.5rem;
             display: grid;
@@ -214,8 +221,8 @@
 
         @media (min-width: 1024px) {
             .layout-wrapper {
-                grid-template-columns: 244px 1fr; /* 侧边栏与左上角对齐且研究方向单行显示 */
-                gap: 3rem;
+                grid-template-columns: 15.25rem 1fr; /* 侧边栏与左上角对齐，且随根字号等比缩放 */
+                gap: 4.5rem; /* 🔑 适度拉开左列与正文间距，使头像列微微左移 */
             }
         }
 
@@ -223,7 +230,7 @@
            左侧：个人资料栏
            ========================================= */
         .sidebar { position: sticky; top: 5.25rem; text-align: center; }
-        .avatar { width: 100%; max-width: 244px; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: var(--avatar-shadow); }
+        .avatar { width: 100%; max-width: 15.25rem; aspect-ratio: 1 / 1; height: auto; display: block; border-radius: 1rem; object-fit: cover; margin: 0 auto 1.25rem; box-shadow: var(--avatar-shadow); }
         .profile-name { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--primary); margin-bottom: 0.2rem; }
         .profile-title { font-size: 1rem; color: var(--accent); font-weight: 500; margin-bottom: 0.2rem; }
         .profile-inst { color: var(--neutral-600); margin-bottom: 1.25rem; font-size: 0.85rem; }
@@ -276,7 +283,7 @@
         .prose strong { color: var(--primary); font-weight: 600; }
 
         .news-item { display: flex; gap: 1rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
-        .news-date { color: var(--neutral-500); font-family: monospace; font-size: 0.85rem; min-width: 70px; }
+        .news-date { color: var(--neutral-500); font-family: monospace; font-size: 0.85rem; min-width: 4.5rem; }
         .news-content { color: var(--neutral-700); }
 
         .collapsible-item.is-hidden {
@@ -317,7 +324,7 @@
 
         @media (min-width: 640px) {
             .timeline-item {
-                grid-template-columns: 142px 1fr; /* 与统一尺寸机构标识对齐 */
+                grid-template-columns: 8.9rem 1fr; /* 随根字号等比缩放，与机构标识对齐 */
                 gap: 1.4rem;
             }
         }
@@ -338,8 +345,8 @@
         }
 
         .timeline-logo {
-            width: 128px;  /* 🔑 统一尺寸，浅色模式无框留白、深色模式白底护边 */
-            height: 48px;
+            width: 8rem;  /* 🔑 统一尺寸，随根字号等比放大，浅色无框、深色白底 */
+            height: 3rem;
             display: block;
             border-radius: 0.45rem;
             object-fit: contain;
@@ -384,7 +391,7 @@
             position: relative;
             z-index: 1;
             isolation: isolate;
-            flex: 0 0 225px; /* 🔑 适配 66rem 宽度的精致视频框 */
+            flex: 0 0 14.1rem; /* 🔑 随根字号等比缩放的精致视频框 */
             aspect-ratio: 16 / 9;
             border-radius: 0.45rem; overflow: hidden;
             border: 1px solid var(--neutral-200); background: var(--neutral-50);
