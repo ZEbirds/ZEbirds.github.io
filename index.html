@@ -141,7 +141,7 @@
         }
 
         .nav-container {
-            max-width: 70rem; /* 🔑 与主体同宽，兼顾行长舒适度与左边缘对齐 */
+            max-width: 66rem; /* 🔑 保持原有 66rem 紧凑宽度，与主体同宽左对齐 */
             width: 100%;
             margin: 0 auto;
             padding: 0 1.5rem;
@@ -204,7 +204,7 @@
            整体布局 (收窄主题内容宽度)
            ========================================= */
         .layout-wrapper {
-            max-width: 70rem; /* 🔑 黄金比例宽度，避免过窄折行或过宽松散 */
+            max-width: 66rem; /* 🔑 保持原有 66rem 紧凑宽度 */
             margin: 5.25rem auto 2rem;
             padding: 0 1.5rem;
             display: grid;
@@ -214,8 +214,8 @@
 
         @media (min-width: 1024px) {
             .layout-wrapper {
-                grid-template-columns: 244px 1fr; /* 侧边栏与左上角对齐，右侧行宽约 770px */
-                gap: 3.25rem;
+                grid-template-columns: 244px 1fr; /* 侧边栏与左上角对齐且研究方向单行显示 */
+                gap: 3rem;
             }
         }
 
@@ -384,7 +384,7 @@
             position: relative;
             z-index: 1;
             isolation: isolate;
-            flex: 0 0 240px; /* 🔑 视频框与右侧 3-4 行摘要视觉平衡 */
+            flex: 0 0 225px; /* 🔑 适配 66rem 宽度的精致视频框 */
             aspect-ratio: 16 / 9;
             border-radius: 0.45rem; overflow: hidden;
             border: 1px solid var(--neutral-200); background: var(--neutral-50);
